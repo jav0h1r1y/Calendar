@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zamonaviy Kalendar</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        h1 {
+            color: white;
+            font-size: 2.5em;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+        
+        .calendar-app {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 25px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            width: 100%;
+            max-width: 550px;
+            transition: transform 0.3s ease;
+        }
+
+        .calendar-app:hover {
+            transform: translateY(-5px);
+        }
+
+        .navigation-header {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            margin-bottom: 30px;
+            padding: 20px 0;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .nav-group {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .nav-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            cursor: pointer;
+            font-size: 1.2em;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 40px;
+            height: 40px;
+        }
+
+        .nav-button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .nav-button:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .nav-button:disabled {
+            background: linear-gradient(135deg, #ccc 0%, #999 100%);
+            cursor: not-allowed;
+            box-shadow: none;
+            opacity: 0.5;
+        }
+
+        .month-name, .year-name {
+            font-size: 1.8em;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+            min-width: 150px;
+            text-align: center;
+        }
+
+        .year-name {
+            min-width: 100px;
+        }
+        
+        .month-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 5px;
+            margin-top: 20px;
+        }
+
+        .month-table th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 8px;
+            text-align: center;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.9em;
+            letter-spacing: 1px;
+        }
+
+        .month-table td {
+            text-align: center;
+            padding: 15px 8px;
+            cursor: default;
+            background: #f8f9fa;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            position: relative;
+        }
+
+        .month-table td:not(:empty):hover {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transform: scale(1.1);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .month-table .sunday {
+            color: #e74c3c;
+            font-weight: 600;
+        }
+
+        .month-table td.sunday:hover {
+            color: white;
+        }
+
+        .today {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%) !important;
+            color: white !important;
+            font-weight: 700;
+            box-shadow: 0 5px 20px rgba(245, 87, 108, 0.5);
+            transform: scale(1.15);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                box-shadow: 0 5px 20px rgba(245, 87, 108, 0.5);
+            }
+            50% {
+                box-shadow: 0 8px 30px rgba(245, 87, 108, 0.8);
+            }
+        }
+
+        .month-table td:empty {
+            background: transparent;
+        }
+
+        .welcome-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            animation: fadeOut 0.8s ease-in-out 2s forwards;
+        }
+
+        .welcome-text {
+            color: white;
+            font-size: 4em;
+            font-weight: 700;
+            text-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            animation: welcomeAnimation 2s ease-in-out;
+            letter-spacing: 3px;
+        }
+
+        @keyframes welcomeAnimation {
+            0% {
+                opacity: 0;
+                transform: scale(0.5) translateY(50px);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1.1) translateY(0);
+            }
+            70% {
+                transform: scale(0.95);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        @keyframes fadeOut {
+            to {
+                opacity: 0;
+                visibility: hidden;
+            }
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 1.8em;
+            }
+            
+            .calendar-app {
+                padding: 25px;
+            }
+
+            .navigation-header {
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            .nav-button {
+                padding: 8px 12px;
+                font-size: 1em;
+                min-width: 35px;
+                height: 35px;
+            }
+
+            .month-name, .year-name {
+                font-size: 1.4em;
+                min-width: 120px;
+            }
+
+            .year-name {
+                min-width: 80px;
+            }
+
+            .month-table td, .month-table th {
+                padding: 10px 5px;
+                font-size: 0.9em;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="welcome-overlay">
+        <div class="welcome-text">Welcome! 🌟</div>
+    </div>
+
+    <h1>📅 Zamonaviy Kalendar</h1>
+    
+    <div class="calendar-app">
+        <div class="navigation-header">
+            <div class="nav-group">
+                <button class="nav-button" id="prevMonth">❮</button>
+                <span class="month-name" id="currentMonthDisplay"></span>
+                <button class="nav-button" id="nextMonth">❯</button>
+            </div>
+            
+            <div class="nav-group">
+                <button class="nav-button" id="prevYear">❮</button>
+                <span class="year-name" id="currentYearDisplay"></span>
+                <button class="nav-button" id="nextYear">❯</button>
+            </div>
+        </div>
+
+        <div id="calendar-output"></div>
+    </div>
+
+    <script>
+        const START_YEAR = 1950;
+        const END_YEAR = 2050;
+        const today = new Date();
+        
+        let currentYear = today.getFullYear();
+        let currentMonth = today.getMonth();
+
+        if (currentYear < START_YEAR || currentYear > END_YEAR) {
+            currentYear = 2000;
+            currentMonth = 0;
+        }
+
+        const monthNames = ["Yanvar", "Fevral", "Mart", "Aprel", "May", "Iyun", 
+                            "Iyul", "Avgust", "Sentyabr", "Oktyabr", "Noyabr", "Dekabr"];
+        const dayNames = ["Du", "Se", "Ch", "Pa", "Ju", "Sh", "Ya"];
+        
+        const outputDiv = document.getElementById('calendar-output');
+        const yearDisplay = document.getElementById('currentYearDisplay');
+        const monthDisplay = document.getElementById('currentMonthDisplay');
+        const prevYearButton = document.getElementById('prevYear');
+        const nextYearButton = document.getElementById('nextYear');
+        const prevMonthButton = document.getElementById('prevMonth');
+        const nextMonthButton = document.getElementById('nextMonth');
+
+        function createMonthCalendar(year, month) {
+            const todayDate = today.getDate();
+            const todayMonth = today.getMonth();
+            const todayYear = today.getFullYear();
+
+            let monthHtml = `<table class="month-table">
+                                <tr class="day-name">`;
+            dayNames.forEach(day => {
+                monthHtml += `<th>${day}</th>`;
+            });
+            monthHtml += `</tr><tr>`;
+
+            let firstDayOfMonth = new Date(year, month, 1).getDay();
+            let startDayIndex = (firstDayOfMonth === 0) ? 6 : firstDayOfMonth - 1; 
+
+            let daysInMonth = new Date(year, month + 1, 0).getDate();
+            let dayCounter = 1;
+
+            for (let i = 0; i < startDayIndex; i++) {
+                monthHtml += '<td></td>';
+            }
+
+            for (let i = startDayIndex; i < startDayIndex + daysInMonth; i++) {
+                let dayOfWeek = i % 7;
+
+                let classes = [];
+                if (dayOfWeek === 6) {
+                    classes.push('sunday');
+                }
+                
+                if (year === todayYear && month === todayMonth && dayCounter === todayDate) {
+                    classes.push('today');
+                }
+
+                monthHtml += `<td class="${classes.join(' ')}">${dayCounter}</td>`;
+                dayCounter++;
+
+                if ((i + 1) % 7 === 0) {
+                    monthHtml += '</tr>';
+                    if (dayCounter <= daysInMonth) {
+                        monthHtml += '<tr>';
+                    }
+                }
+            }
+            
+            while ((dayCounter - 1 + startDayIndex) % 7 !== 0 && (dayCounter - 1) % 7 !== 0) {
+                monthHtml += '<td></td>';
+                startDayIndex++; 
+            }
+
+            monthHtml += `</table>`;
+            return monthHtml;
+        }
+
+        function renderCalendar() {
+            yearDisplay.textContent = currentYear;
+            monthDisplay.textContent = monthNames[currentMonth];
+            outputDiv.innerHTML = createMonthCalendar(currentYear, currentMonth);
+            
+            prevYearButton.disabled = currentYear <= START_YEAR;
+            nextYearButton.disabled = currentYear >= END_YEAR;
+            
+            prevMonthButton.disabled = (currentYear === START_YEAR && currentMonth === 0);
+            nextMonthButton.disabled = (currentYear === END_YEAR && currentMonth === 11);
+        }
+        
+        function changeMonth(delta) {
+            currentMonth += delta;
+            
+            if (currentMonth > 11) {
+                currentMonth = 0;
+                currentYear++;
+            } else if (currentMonth < 0) {
+                currentMonth = 11;
+                currentYear--;
+            }
+            
+            if (currentYear < START_YEAR) {
+                currentYear = START_YEAR;
+                currentMonth = 0; 
+            }
+            if (currentYear > END_YEAR) {
+                currentYear = END_YEAR;
+                currentMonth = 11;
+            }
+            
+            renderCalendar();
+        }
+
+        function changeYear(delta) {
+            currentYear += delta;
+
+            if (currentYear < START_YEAR) {
+                currentYear = START_YEAR;
+            } else if (currentYear > END_YEAR) {
+                currentYear = END_YEAR;
+            }
+            
+            renderCalendar();
+        }
+
+        prevYearButton.addEventListener('click', () => changeYear(-1));
+        nextYearButton.addEventListener('click', () => changeYear(1));
+        prevMonthButton.addEventListener('click', () => changeMonth(-1));
+        nextMonthButton.addEventListener('click', () => changeMonth(1));
+
+        renderCalendar();
+    </script>
+
+</body>
+</html>
